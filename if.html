@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ideaForge — 思考の鍛冶場 (v0.1)</title>
+<style>
+:root{
+  --cream:#faf9f6;
+  --ink:#1a1a1a;
+  --sub:#6b6b6b;
+  --line:#d4cfc4;
+  --coral:#d85a30;
+  --teal:#1d9e75;
+  --indigo:#534ab7;
+  --gold:#c9a227;
+  --kasai:#e89858;     /* 着火渓流: 火花オレンジ */
+  --kasai-bg:#fff5e6;
+  --chinbotsu:#1d4d6e; /* 沈没釣り上げ: 深海青 */
+  --chinbotsu-bg:#e6f0f5;
+  --senzo:#3a5b3a;     /* 横串剪定: 樹形緑 */
+  --senzo-bg:#eef5ec;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);
+  font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== Header ===== */
+header{
+  padding:24px 28px 12px;border-bottom:1px solid var(--line);
+  display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;
+}
+header h1{margin:0;font-size:30px;font-weight:600;letter-spacing:-.01em}
+header h1 .en{font-size:13px;color:var(--sub);margin-left:10px;letter-spacing:.04em}
+header .tagline{
+  color:var(--sub);font-size:13px;margin-left:auto;line-height:1.5;text-align:right;
+}
+header .tagline em{color:var(--coral);font-style:normal}
+
+/* ===== Type tabs ===== */
+.type-tabs{
+  display:flex;gap:0;border-bottom:1px solid var(--line);background:var(--cream);
+  position:sticky;top:0;z-index:50;
+}
+.type-tabs button{
+  flex:1;padding:18px 20px;border:none;background:transparent;cursor:pointer;
+  font-family:inherit;font-size:14px;color:var(--sub);
+  border-bottom:3px solid transparent;
+  transition:all .15s ease;
+}
+.type-tabs button:hover{color:var(--ink)}
+.type-tabs button.active{color:var(--ink);font-weight:600}
+.type-tabs button[data-type="ignition"].active{border-bottom-color:var(--kasai)}
+.type-tabs button[data-type="sinking"].active{border-bottom-color:var(--chinbotsu)}
+.type-tabs button[data-type="pruning"].active{border-bottom-color:var(--senzo)}
+.type-tabs button .icon{font-size:18px;margin-right:6px;vertical-align:middle}
+
+/* ===== Forge area ===== */
+.forge{
+  padding:36px 28px 28px;
+  display:grid;grid-template-columns:1fr;gap:18px;max-width:880px;margin:0 auto;
+}
+.forge .desc{font-size:13px;color:var(--sub);line-height:1.7}
+.forge .desc strong{color:var(--ink)}
+.forge textarea{
+  width:100%;min-height:120px;padding:14px 16px;border:1px solid var(--line);
+  background:#fff;font-family:inherit;font-size:15px;line-height:1.6;
+  border-radius:4px;resize:vertical;
+}
+.forge .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.forge button.forge-btn{
+  padding:12px 28px;background:var(--ink);color:#fff;border:none;
+  font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.05em;
+  cursor:pointer;border-radius:4px;
+  transition:transform .1s ease;
+}
+.forge button.forge-btn:hover{transform:translateY(-1px)}
+.forge button.forge-btn:active{transform:translateY(0)}
+.forge .hint{font-size:12px;color:var(--sub);margin-left:auto}
+
+/* ===== Visualization stage ===== */
+.stage{
+  margin:8px 28px 36px;max-width:880px;margin-left:auto;margin-right:auto;
+  background:#fff;border:1px solid var(--line);border-radius:6px;
+  padding:24px;min-height:280px;position:relative;overflow:hidden;
+}
+.stage.empty::before{
+  content:"鍛えるとここに思考プロセスが視覚化されます";
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:var(--sub);font-size:13px;
+}
+.stage-input{
+  font-size:13px;color:var(--sub);margin-bottom:14px;padding-bottom:10px;
+  border-bottom:1px dashed var(--line);
+}
+.stage-input strong{color:var(--ink);font-weight:600}
+
+/* ===== ignition (火花散乱) ===== */
+.viz-ignition{position:relative;height:240px;background:linear-gradient(180deg, #fff5e6 0%, #fff 100%);overflow:hidden}
+.viz-ignition .stream{
+  position:absolute;left:0;right:0;top:50%;height:2px;background:var(--kasai);opacity:.3;
+}
+.viz-ignition .spark{
+  position:absolute;width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle, #fff 0%, var(--kasai) 50%, var(--coral) 100%);
+  animation:sparkfly 2.5s linear forwards;
+  box-shadow:0 0 8px var(--kasai);
+}
+@keyframes sparkfly{
+  0%{transform:translate(0,0) scale(0);opacity:0}
+  10%{transform:translate(20px, var(--dy1)) scale(1);opacity:1}
+  100%{transform:translate(var(--dx), var(--dy2)) scale(.3);opacity:0}
+}
+
+/* ===== sinking (海面下→浮上) ===== */
+.viz-sinking{position:relative;height:240px;background:linear-gradient(180deg, #1d4d6e 0%, #5b8aa3 60%, #cce0ec 100%);overflow:hidden}
+.viz-sinking .surface{
+  position:absolute;left:0;right:0;top:60%;height:2px;background:rgba(255,255,255,.4);
+}
+.viz-sinking .bubble{
+  position:absolute;border-radius:50%;background:rgba(255,255,255,.6);
+  animation:bubbleup 4s ease-out forwards;
+}
+@keyframes bubbleup{
+  0%{transform:translateY(0) scale(.5);opacity:.3}
+  50%{opacity:.9}
+  100%{transform:translateY(-220px) scale(1);opacity:0}
+}
+.viz-sinking .light{
+  position:absolute;width:60px;height:60px;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,200,.8) 0%, transparent 70%);
+  animation:lightrise 3s ease-out forwards;
+}
+@keyframes lightrise{
+  0%{bottom:-30px;opacity:0;transform:translateX(-50%) scale(.3)}
+  60%{opacity:1}
+  100%{bottom:50%;opacity:0;transform:translateX(-50%) scale(2)}
+}
+
+/* ===== pruning (樹形図+切断) ===== */
+.viz-pruning{position:relative;height:240px;background:#fafafa;overflow:hidden}
+.viz-pruning svg{width:100%;height:100%}
+.viz-pruning .node{fill:var(--senzo);stroke:#fff;stroke-width:2}
+.viz-pruning .node.cut{fill:#bbb;opacity:.4}
+.viz-pruning .branch{stroke:var(--senzo);stroke-width:2;fill:none}
+.viz-pruning .branch.cut{stroke:#999;stroke-dasharray:4 4;opacity:.4}
+.viz-pruning .cut-line{stroke:var(--coral);stroke-width:2}
+.viz-pruning .label{font-size:10px;fill:var(--ink);font-family:inherit}
+
+/* ===== History (腐葉土) ===== */
+.history-section{
+  border-top:1px solid var(--line);padding:30px 28px 80px;max-width:880px;margin:0 auto;
+}
+.history-section h2{margin:0 0 18px;font-size:16px;color:var(--sub);font-weight:500}
+.history-list{display:flex;flex-direction:column;gap:14px}
+.history-item{
+  background:#fff;border:1px solid var(--line);padding:14px 18px;border-radius:4px;
+  display:grid;grid-template-columns:80px 1fr auto;gap:14px;align-items:center;
+  cursor:pointer;transition:background .1s ease;
+}
+.history-item:hover{background:#f4f1ea}
+.history-item .type-badge{
+  font-size:11px;padding:4px 8px;border-radius:3px;text-align:center;font-weight:500;
+}
+.history-item .type-badge.ignition{background:var(--kasai-bg);color:var(--kasai)}
+.history-item .type-badge.sinking{background:var(--chinbotsu-bg);color:var(--chinbotsu)}
+.history-item .type-badge.pruning{background:var(--senzo-bg);color:var(--senzo)}
+.history-item .input-text{font-size:13px;color:var(--ink);line-height:1.5;
+  overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.history-item .ts{font-size:11px;color:var(--sub);white-space:nowrap}
+.history-item.faded{opacity:.5}
+
+/* ===== Footer ===== */
+footer{
+  padding:20px 28px;border-top:1px solid var(--line);
+  font-size:11px;color:var(--sub);text-align:center;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ideaForge<span class="en">思考の鍛冶場 / IF v0.1</span></h1>
+  <div class="tagline">
+    問いを <em>3型</em> で鍛える。<br>
+    履歴は <em>腐葉土</em> として積層、消えない。
+  </div>
+</header>
+
+<div class="type-tabs">
+  <button class="active" data-type="ignition">
+    <span class="icon">🔥</span>着火渓流型
+  </button>
+  <button data-type="sinking">
+    <span class="icon">🌊</span>沈没釣り上げ型
+  </button>
+  <button data-type="pruning">
+    <span class="icon">✂︎</span>横串剪定型
+  </button>
+</div>
+
+<div class="forge">
+  <div class="desc" id="type-desc">
+    <strong>着火渓流型</strong>: 発散・水平成分。アイデアの火花が渓流を流れ下る。<br>
+    初期ブレストや、頭の中で煙が立ち始めた段階に。
+  </div>
+  <textarea id="input-text" placeholder="例: Boolean→Floatをどう子どもに説明するか"></textarea>
+  <div class="row">
+    <button class="forge-btn" id="forge-btn">⚒ 鍛える</button>
+    <span class="hint">Phase 0: 画像生成なし、CSS/SVGで暫定ビジュアル</span>
+  </div>
+</div>
+
+<div class="stage empty" id="stage"></div>
+
+<div class="history-section">
+  <h2>履歴 — 腐葉土の層</h2>
+  <div class="history-list" id="history-list"></div>
+</div>
+
+<footer>
+  ideaForge v0.1 — osakenpiro / 2026-04-25 / Phase 0 (画像生成なし)<br>
+  Phase 2 (gpt-image-2 API連携) は API課金環境整備後に実装予定<br>
+  schema_version: 1.0 / data: localStorage / AI進化織り込み: 1, 2, 3, 4 適用
+</footer>
+
+<script>
+/* =====================================================
+   ideaForge v0.1 — Phase 0 (画像生成なし、視覚化のみ)
+   AI進化織り込み: 1) data/render分離 2) API非依存
+   3) schema_version 4) prompt保存
+===================================================== */
+
+const SCHEMA_VERSION = "1.0";
+const STORAGE_KEY = "if_state_v1";
+
+const TYPE_DEFS = {
+  ignition: {
+    label:"着火渓流型", icon:"🔥",
+    desc:"<strong>着火渓流型</strong>: 発散・水平成分。アイデアの火花が渓流を流れ下る。<br>初期ブレストや、頭の中で煙が立ち始めた段階に。",
+    promptTemplate:"着火渓流型: {input} ― アイデアの火花が渓流を流れ下るイメージ、粗い粒子散乱、水彩タッチ、青〜金のグラデ"
+  },
+  sinking: {
+    label:"沈没釣り上げ型", icon:"🌊",
+    desc:"<strong>沈没釣り上げ型</strong>: 深層抽出。海面下から浮上する光、暗から明へのグラデ。<br>既存直観の言語化、潜っているものを引き上げたいときに。",
+    promptTemplate:"沈没釣り上げ型: {input} ― 海面下から浮上する光、暗から明へのグラデ、気泡、藍〜翡翠"
+  },
+  pruning: {
+    label:"横串剪定型", icon:"✂︎",
+    desc:"<strong>横串剪定型</strong>: 構造化。樹形図と切断線、整理の視覚化。<br>定着・論文化前段、要素を絞り込みたいときに。",
+    promptTemplate:"横串剪定型: {input} ― 整理された樹形図と切断線、ミニマル、黒白+アクセント赤"
+  }
+};
+
+let state = loadState();
+let currentType = "ignition";
+
+function defaultState(){
+  return {
+    schema_version: SCHEMA_VERSION,
+    if_entries: [],
+    settings:{ theme:"cream" },
+    history:[{ ts:new Date().toISOString(), event:"init" }]
+  };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const s = JSON.parse(raw);
+    if(!s.schema_version) s.schema_version = SCHEMA_VERSION;
+    if(!s.if_entries) s.if_entries = [];
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* ===== type tab ===== */
+document.querySelectorAll('.type-tabs button').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('.type-tabs button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    currentType = b.dataset.type;
+    document.getElementById('type-desc').innerHTML = TYPE_DEFS[currentType].desc;
+  };
+});
+
+/* ===== forge ===== */
+document.getElementById('forge-btn').onclick = ()=>{
+  const input = document.getElementById('input-text').value.trim();
+  if(!input){ alert("問いを書いてください"); return; }
+  const id = "if_" + Date.now() + "_" + Math.random().toString(36).slice(2,6);
+  const entry = {
+    id, type: currentType, input,
+    timestamp: new Date().toISOString(),
+    visualization_meta: makeVizMeta(currentType, input),
+    notes:"",
+    linked_notion_page: null,
+    schema_version: SCHEMA_VERSION,
+    history:[{ ts:new Date().toISOString(), event:"created" }]
+  };
+  state.if_entries.unshift(entry);
+  saveState();
+  renderStage(entry);
+  renderHistory();
+  // optional: clear input
+  // document.getElementById('input-text').value="";
+};
+
+function makeVizMeta(type, input){
+  // 入力テキストのhash的な値で見た目に再現性を持たせる
+  let seed = 0;
+  for(const c of input) seed = (seed * 31 + c.charCodeAt(0)) & 0xffffff;
+  return { seed, length: input.length, ts: Date.now() };
+}
+
+/* ===== stage render ===== */
+function renderStage(entry){
+  const stage = document.getElementById('stage');
+  stage.classList.remove('empty');
+  stage.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'stage-input';
+  head.innerHTML = `${TYPE_DEFS[entry.type].icon} <strong>${escape(entry.input)}</strong>`;
+  stage.appendChild(head);
+
+  if(entry.type === 'ignition') stage.appendChild(renderIgnition(entry));
+  else if(entry.type === 'sinking') stage.appendChild(renderSinking(entry));
+  else if(entry.type === 'pruning') stage.appendChild(renderPruning(entry));
+}
+
+function renderIgnition(entry){
+  const wrap = document.createElement('div'); wrap.className = 'viz-ignition';
+  const stream = document.createElement('div'); stream.className = 'stream'; wrap.appendChild(stream);
+  const seed = entry.visualization_meta.seed;
+  const sparkCount = 18 + (seed % 12);
+  for(let i=0; i<sparkCount; i++){
+    const s = document.createElement('div'); s.className = 'spark';
+    const dy1 = (((seed + i*7) % 80) - 40) + 'px';
+    const dx = (200 + ((seed >> i) % 400)) + 'px';
+    const dy2 = (((seed * (i+1)) % 100) - 50) + 'px';
+    s.style.setProperty('--dy1', dy1);
+    s.style.setProperty('--dx', dx);
+    s.style.setProperty('--dy2', dy2);
+    s.style.left = ((seed + i*13) % 30) + 'px';
+    s.style.top = (50 + ((seed + i*5) % 30) - 15) + '%';
+    s.style.animationDelay = (i * 0.08) + 's';
+    wrap.appendChild(s);
+  }
+  return wrap;
+}
+function renderSinking(entry){
+  const wrap = document.createElement('div'); wrap.className = 'viz-sinking';
+  const surface = document.createElement('div'); surface.className = 'surface'; wrap.appendChild(surface);
+  const seed = entry.visualization_meta.seed;
+  const bubbles = 14 + (seed % 8);
+  for(let i=0; i<bubbles; i++){
+    const b = document.createElement('div'); b.className = 'bubble';
+    const size = 6 + ((seed + i*11) % 14);
+    b.style.width = b.style.height = size + 'px';
+    b.style.left = (((seed + i*23) % 90) + 5) + '%';
+    b.style.bottom = '0';
+    b.style.animationDelay = (i * 0.18) + 's';
+    wrap.appendChild(b);
+  }
+  // 中央に光
+  const light = document.createElement('div'); light.className = 'light';
+  light.style.left = '50%';
+  wrap.appendChild(light);
+  return wrap;
+}
+function renderPruning(entry){
+  const wrap = document.createElement('div'); wrap.className = 'viz-pruning';
+  const seed = entry.visualization_meta.seed;
+  // SVG樹形 + ランダム剪定
+  const w = 800, h = 240;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+  // root
+  const rootX = w/2, rootY = 30;
+  svg += `<circle class="node" cx="${rootX}" cy="${rootY}" r="8"/>`;
+  // 4 branches
+  const labels = entry.input.split(/[\s、,。]/).filter(Boolean).slice(0, 4);
+  while(labels.length < 4) labels.push("…");
+  for(let i=0; i<4; i++){
+    const x = (i+0.5) * (w/4);
+    const y = 110;
+    const cut = ((seed >> i) & 1) === 1; // ランダムに切断
+    svg += `<path class="branch ${cut?'cut':''}" d="M${rootX} ${rootY} Q ${(rootX+x)/2} ${(rootY+y)/2} ${x} ${y}"/>`;
+    svg += `<circle class="node ${cut?'cut':''}" cx="${x}" cy="${y}" r="7"/>`;
+    svg += `<text class="label" x="${x}" y="${y+22}" text-anchor="middle">${escape(labels[i].slice(0, 6))}</text>`;
+    if(cut){
+      svg += `<line class="cut-line" x1="${x-12}" y1="${y-12}" x2="${x+12}" y2="${y+12}"/>`;
+      svg += `<line class="cut-line" x1="${x-12}" y1="${y+12}" x2="${x+12}" y2="${y-12}"/>`;
+    } else {
+      // sub-branches
+      for(let j=0; j<2; j++){
+        const sx = x + (j===0?-30:30);
+        const sy = 190;
+        svg += `<path class="branch" d="M${x} ${y} L ${sx} ${sy}"/>`;
+        svg += `<circle class="node" cx="${sx}" cy="${sy}" r="5"/>`;
+      }
+    }
+  }
+  svg += '</svg>';
+  wrap.innerHTML = svg;
+  return wrap;
+}
+
+/* ===== history ===== */
+function renderHistory(){
+  const list = document.getElementById('history-list');
+  list.innerHTML = '';
+  state.if_entries.forEach((e, i)=>{
+    const item = document.createElement('div');
+    item.className = 'history-item' + (i > 5 ? ' faded' : '');
+    // 腐葉土 opacity (古いほど薄く、ただし下限0.4)
+    const total = state.if_entries.length;
+    const opacity = total > 1 ? Math.max(1 - (i/total)*0.5, 0.45) : 1;
+    item.style.opacity = opacity.toFixed(2);
+    item.innerHTML = `
+      <span class="type-badge ${e.type}">${TYPE_DEFS[e.type].icon} ${TYPE_DEFS[e.type].label}</span>
+      <span class="input-text">${escape(e.input)}</span>
+      <span class="ts">${formatTs(e.timestamp)}</span>
+    `;
+    item.onclick = ()=>renderStage(e);
+    list.appendChild(item);
+  });
+}
+function formatTs(iso){
+  try{
+    const d = new Date(iso);
+    return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }catch{ return iso; }
+}
+
+function escape(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
+}
+
+renderHistory();
+</script>
+</body>
+</html>
